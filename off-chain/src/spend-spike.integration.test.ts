@@ -136,7 +136,15 @@ async function createAccount(
   if (!pubKeyHash) throw new Error("Account address has no payment key hash");
 
   for (const ada of topupsAda) {
-    await provider.addressTopup(address, ada);
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await provider.addressTopup(address, ada);
+        break;
+      } catch (err) {
+        if (attempt >= 6) throw err;
+        await wait(1_500 * attempt);
+      }
+    }
   }
   if (topupsAda.length > 0) {
     await poll(
