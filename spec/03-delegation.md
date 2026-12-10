@@ -1,3 +1,5 @@
+> **Superseded** (2026-12-10) by [`03-delegation-v2.md`](03-delegation-v2.md): Spec 3 v2 (delegation cut for v1; unstaked accounts). Retained for history.
+
 ## Spec 3 of 7: the delegation rule
 
 Status: findings are firm; the design needs one decision from Tomas (3.6) before it is built. Sources as in spec 1, plus Aiken stdlib v4.0.0 `cardano/certificate.ak`, read 2026-12-10.

@@ -72,3 +72,47 @@ The account architecture is sharpened to a cold vault plus a hot operating accou
 - The Minswap V2 swap rule moves to a stretch goal with a static price floor in Settings.
 
 v2 spec updates will be added alongside v1 in `spec/`, marking replaced parts of v1 as superseded rather than deleting them.
+
+---
+
+## v2 spec summary and open decisions (2026-12-10)
+
+All changed specs are posted above as v2 (`Spec 1`, `Spec 2`, `Spec 3`, `Spec 5`, `Spec 6`). Hopper is unblocked for the rules on MAREA-47.
+
+## Minor cross-reference notes on unchanged specs (4 and 7)
+
+Both remain unchanged in structure; keep these alignment points when building them against v2:
+- **Spec 4 (payments with invoice hash):** Drop `cosign_above` and `payment_above_threshold_without_cosign_rejected`. Amounts count against `token_period_cap` and `session_key` budgets on `operating`; larger payouts go to the cold vault's M-of-N multisig. `fee_address` sits on `full_recipient_allow_list` without an invoice receipt datum in `recipient_datum_check`.
+- **Spec 7 (activity report):** Read **both** wallets (`vault` NFT and `operating` NFT) plus `linear_vesting` stream UTxOs (locked, claimed into `operating`, cancelled after `recovery_time`). Drop the delegation section and the `cosign_above` threshold column. Show `session_key` lifetime budget used alongside `token_period_cap` period usage, and show protocol flow fees paid/accrued (instead of AUM accrual). Swap rows are populated once stretch goal Spec 2 is built.
+
+## New on-chain work in v2 (6 scripts -> 4 core + 2 stretch)
+
+| # | Script | Spec | Scope |
+|---|---|---|---|
+| 1 | `token_period_cap` | 1 v2 | Core (stateful withdraw-0 on `operating`) |
+| 2 | `session_key` | 1 v2 | Core (stateful withdraw-0 on `operating`; shares `asset_outflow` helper with #1) |
+| 3 | `refill_gate` | 1 v2 | Core (small withdraw-0 beneficiary gate for `linear_vesting` -> `operating`) |
+| 4 | `pause_gate` | 5 v2 | Core (tiny stateless withdraw-0 reading `ProtocolSettings`; first cut if time runs short, since owner revocation in `operating_settings` stays) |
+| 5 | `swap_floor` | 2 v2 | Stretch (stateless withdraw-0 reading `floor_settings`; no pool reference) |
+| 6 | `inbox` | 2 v2 | Stretch (small Plutus V3 spend validator with cross-script guard I3) |
+
+Build order note: MAREA-46 item 7 puts `vault + operating + refill` first, while MAREA-47's 16:39 UTC comment puts `token_period_cap -> session_key -> vault + refill`. Inside MAREA-47 those three pieces have no cross-dependency (only the shared `asset_outflow` helper between `token_period_cap` and `session_key`), so Hopper can follow MAREA-47's order unless Tomas changes it.
+
+## Key findings from reading Contracts Library 0.2.0 source today
+
+- **Library `linear_vesting` has no early clawback of unvested funds** (`vesting/linear.ak` lines 96 to 103: `start_time < end_time < recovery_time` and `Cancel` requires `now > recovery_time`). Stopping a compromised agent is immediate via `operating_settings` + `refill_gate` unregistration, while unvested funds wait out the short stream window. Open Question 2 in Spec 1 v2 gives the custom `revocable_vesting` alternative if early clawback is wanted.
+- **Library `linear_vesting` does not restrict where `Claim` outputs go, and `smart_wallet` cannot be a withdraw-0 `beneficiary`** (`smart_wallet.ak` is spend/mint-only). `refill_gate` closes this so claimed allowance can only deposit into `operating`.
+- **Cross-script double satisfaction between `refill_gate` and `inbox`:** without a script-input guard, one `Deposit` into `operating` could satisfy both in the same transaction and let an attacker pocket the other leg. Both `refill_gate` (G-W3) and `inbox` (I3) now forbid unrelated `Script` inputs.
+- **Vault `admin` single-key bypass risk:** in library 0.2.0, `smart_wallet` `Close` checks only `admin`, not `signed_m_of_n` (`checks.ak` line 367). Open Question 1 in Spec 1 v2 asks whether to instantiate `owner` as a Cardano native M-of-N `Script` credential (0 ExUnits, no single-key bypass, pending MeshJS 2.0.1 check) or as a single key for the hackathon demo with an explicit README limit.
+- **0.1% flow fee vs. Cardano min-UTxO:** 0.1% of a 50 tADA payout is 0.05 tADA, below Cardano's ~1 ADA minimum UTxO. Spec 5.3 v2 defines per-tx attachment when >= min-UTxO and off-chain accrual + batched settlement below it.
+
+## Decisions needed from Tomas (all have defaults so building is not blocked)
+1. **`owner` credential on cold vault** (Spec 1.9 q1): native M-of-N `Script` via withdraw-0 (default if MeshJS 2.0.1 supports it in spike) vs. single demo key with explicit README note.
+2. **Unmodified library `linear_vesting`** (default) vs. thin `revocable_vesting` wrapper for early clawback of unvested funds (Spec 1.9 q2).
+3. **Stretch `SwapFloors` location** (Spec 2.8): owner-controlled `floor_settings` (default) vs. inside operator `ProtocolSettings`.
+
+## Not verified (for Hopper's spike and build)
+- Execution budget and tx size of an `operating` `Spend` with the 6 core rules (`token_period_cap`, `session_key`, `pause_gate`, `full_recipient_allow_list`, `recipient_datum_check`, `fee_cap`).
+- 1-input `operating` `Spend` paying its own fee in MeshJS 2.0.1.
+- Native-script M-of-N withdraw-0 support in MeshJS 2.0.1 + Yaci DevKit 0.12.0 (for Open Question 1).
+- Preprod Minswap V2 state and preprod test stablecoin policy IDs (Scout).

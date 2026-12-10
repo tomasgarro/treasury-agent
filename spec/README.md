@@ -9,8 +9,7 @@ against: if the code and the spec disagree, one of them is wrong.
 
 ## Conventions
 
-- One document per protocol or feature (e.g. `giftcard.md`). Add new ones next
-  to it and list them below.
+- One document per protocol or feature (e.g. `01-caps-and-keys-v2.md`).
 - Each document describes **actors**, **assets**, **validators** (parameters,
   datum, redeemer, and the rules they enforce), **transactions** (inputs,
   outputs, mint), and the **invariants** the protocol must keep.
@@ -21,29 +20,40 @@ against: if the code and the spec disagree, one of them is wrong.
 
 ## Documents
 
-The treasury mandate: an AI manager acting on a Contracts Library smart wallet
-only within rules the chain enforces.
+### Active specification (v2: cold vault + hot operating account)
 
-- [`01-caps-and-keys.md`](01-caps-and-keys.md): the shared model, and the
-  `token_period_cap`, `key_expiry` and `cosign_above` withdrawal rules.
-- [`02-swap-rule.md`](02-swap-rule.md): Minswap V2 orders with proceeds coming
-  home and a price floor (`swap_floor`, `inbox`).
-- [`03-delegation.md`](03-delegation.md): delegating the account's stake only
-  to approved pools (`stake_guard`).
+The operating account for Cardano teams: bots, AI agents and staff spend within
+on-chain rules, refilled from a cold multisig vault via a vesting stream.
+
+- [`01-caps-and-keys-v2.md`](01-caps-and-keys-v2.md): cold vault, hot operating
+  account, `linear_vesting` + `refill_gate` stream, `token_period_cap`,
+  `session_key`, and v2 demo numbers.
+- [`02-swap-rule-v2.md`](02-swap-rule-v2.md): stretch goal: Minswap V2 orders
+  with static price floors in Settings and `inbox` proceeds guard.
+- [`03-delegation-v2.md`](03-delegation-v2.md): delegation cut for v1 (unstaked
+  accounts; roadmap).
 - [`04-payments.md`](04-payments.md): payments to approved payees carrying the
-  blake2b-256 hash of their invoice.
-- [`05-settings.md`](05-settings.md): the pause switch, fee rate and fee
-  address (`pause_gate`).
-- [`06-mcp-tools.md`](06-mcp-tools.md): the MCP tools the AI manager uses.
-- [`07-activity-report.md`](07-activity-report.md): what the owner sees of
-  every action and rejected attempt.
-- [`decisions.md`](decisions.md): answers to the open questions raised in the
-  specs above. Where a spec lists a default and this file decides otherwise,
-  this file wins.
-- [`demo-numbers.md`](demo-numbers.md): proposed demo mandate parameters,
-  boundary test vectors, and spike verification criteria.
+  blake2b-256 hash of their invoice (see v2 alignment note in `decisions.md`).
+- [`05-settings-v2.md`](05-settings-v2.md): `vault_settings`,
+  `operating_settings`, protocol `pause_gate`, 0.1% flow fee, and optional
+  `floor_settings`.
+- [`06-mcp-tools-v2.md`](06-mcp-tools-v2.md): MCP tools for the agent
+  (`claim_refill`, `request_vault_spend`, payment/swap tools).
+- [`07-activity-report.md`](07-activity-report.md): on-chain activity report
+  for the owner (see v2 alignment note in `decisions.md`).
+- [`decisions.md`](decisions.md): architectural decisions, v1-to-v2 alignment
+  notes, and open questions with defaults.
 
-The scaffold's example:
+### Superseded v1 drafts (retained for history)
+
+- [`01-caps-and-keys.md`](01-caps-and-keys.md) (superseded by `01-caps-and-keys-v2.md`)
+- [`02-swap-rule.md`](02-swap-rule.md) (superseded by `02-swap-rule-v2.md`)
+- [`03-delegation.md`](03-delegation.md) (superseded by `03-delegation-v2.md`)
+- [`05-settings.md`](05-settings.md) (superseded by `05-settings-v2.md`)
+- [`06-mcp-tools.md`](06-mcp-tools.md) (superseded by `06-mcp-tools-v2.md`)
+- [`demo-numbers.md`](demo-numbers.md) (superseded by `01-caps-and-keys-v2.md` §1.6)
+
+### Scaffold example
 
 - [`giftcard.md`](giftcard.md): the gift-card example protocol shipped with the
   generated project. It goes once the mandate validators replace it.

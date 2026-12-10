@@ -1,3 +1,5 @@
+> **v2 alignment note** (2026-12-10): unchanged in structure; see `decisions.md` (v2 alignment: read both `vault` and `operating` NFTs plus `linear_vesting` streams; show `session_key` budget and protocol flow fees; drop delegation and `cosign_above`).
+
 ## Spec 7 of 7: the activity report
 
 Status: ready to build once specs 1, 2 and 4 are on preprod. Off-chain, read-only.

@@ -1,3 +1,5 @@
+> **Superseded** (2026-12-10) by section 1.6 of [`01-caps-and-keys-v2.md`](01-caps-and-keys-v2.md) (v2 demo numbers for vault, operating account, refill stream, `token_period_cap`, and `session_key`). Retained for history.
+
 ## Demo numbers for the mandate (Lovelace, 10 Dec)
 
 Asked for in the decisions comment on MAREA-46 (spec 1.9 q3, 2.12 q3). Units as in spec 1: ms and base units. Tomas can change any number; none of them changes code.

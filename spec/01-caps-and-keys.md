@@ -1,3 +1,5 @@
+> **Superseded** (2026-12-10) by [`01-caps-and-keys-v2.md`](01-caps-and-keys-v2.md): Spec 1 v2 (cold vault, operating account, refill stream, `token_period_cap`, `session_key`; `cosign_above` dropped). Retained for history.
+
 ## Spec 1 of 7: caps and keys (`token_period_cap`, `key_expiry`, `cosign_above`)
 
 Status: ready to build. Written 2026-12-10 against the published 0.2.0 release: `contracts-library` main @ `34747a1`, `contracts-library-aiken` tag v0.2.0 @ `1484580`, `@contracts-library/meshjs` 0.2.0, stdlib v4.0.0, Aiken 1.1.24, Plutus V3. The wallet spec is marked Draft, so every hash and builder here is tied to 0.2.0. All library facts below were read in that source today.

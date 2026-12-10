@@ -1,3 +1,5 @@
+> **v2 alignment note** (2026-12-10): unchanged in structure; see `decisions.md` (v2 alignment: `cosign_above` is dropped, amounts count against `token_period_cap` and `session_key` on `operating`, larger payouts go to the cold vault multisig).
+
 ## Spec 4 of 7: payments with an invoice hash
 
 Status: ready to build. It is configuration of two library rules plus builders and tests; no new validator unless 4.6 question 2 is answered yes.

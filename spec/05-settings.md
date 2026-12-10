@@ -1,3 +1,5 @@
+> **Superseded** (2026-12-10) by [`05-settings-v2.md`](05-settings-v2.md): Spec 5 v2 (`vault_settings`, `operating_settings`, protocol `pause_gate`, 0.1% flow fee, optional `floor_settings`). Retained for history.
+
 ## Spec 5 of 7: Settings (pause, fee rate, fee address)
 
 Status: design ready; question 1 in 5.7 decides who holds the switch. Sources: `docs/settings/spec.md`, `settings/utils.ak`, `smart_wallet/utils.ak` at 0.2.0, read 2026-12-10. The cardano-init template facts come from the 7 Dec notes.

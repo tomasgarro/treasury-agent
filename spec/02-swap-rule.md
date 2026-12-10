@@ -1,3 +1,5 @@
+> **Superseded** (2026-12-10) by [`02-swap-rule-v2.md`](02-swap-rule-v2.md): Spec 2 v2 (stretch goal, static price floor in Settings, `inbox` cross-script guard). Retained for history.
+
 ## Spec 2 of 7: the swap rule (Minswap V2 orders, proceeds home, price floor)
 
 Status: ready to build. Written 2026-12-10. Library facts as in spec 1. Minswap facts were read today in `minswap/minswap-dex-v2` main @ `c3293ad` (`lib/amm_dex_v2/types.ak`, `order_validation.ak`, `utils.ak`, `math.ak`, `validators/order_validator.ak`, `amm-v2-docs/amm-v2-specs.md`). Preprod hashes and batcher activity come from the 7 Dec notes (`dex_orders_preprod.md`) and are **not re-checked today**.

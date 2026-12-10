@@ -1,3 +1,5 @@
+> **Superseded** (2026-12-10) by [`06-mcp-tools-v2.md`](06-mcp-tools-v2.md): Spec 6 v2 (operating account tools, `claim_refill`, `request_vault_spend`). Retained for history.
+
 ## Spec 6 of 7: MCP tools for the AI manager
 
 Status: ready for Hopper once specs 1, 2 and 4 are built. This is off-chain work; the chain stays the boundary.
