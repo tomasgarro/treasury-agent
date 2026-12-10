@@ -40,6 +40,8 @@ only within rules the chain enforces.
 - [`decisions.md`](decisions.md): answers to the open questions raised in the
   specs above. Where a spec lists a default and this file decides otherwise,
   this file wins.
+- [`demo-numbers.md`](demo-numbers.md): proposed demo mandate parameters,
+  boundary test vectors, and spike verification criteria.
 
 The scaffold's example:
 
