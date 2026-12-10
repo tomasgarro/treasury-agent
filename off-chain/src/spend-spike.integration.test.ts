@@ -4,7 +4,9 @@ import { config as loadDotenv } from "dotenv";
 import {
   type Asset,
   type BuiltTx,
+  certificate,
   deserializeAddress,
+  guard,
   MeshWallet,
   mint,
   type NativeScript,
@@ -17,6 +19,7 @@ import {
   toMeshUtxo,
   TxBuilder,
   type UTxO,
+  withdrawal,
   YaciProvider,
 } from "@meshsdk/core";
 import {
@@ -901,5 +904,107 @@ function formatBudgetReport(
       expect(report.totalExUnits.mem).toBeLessThan(PREPROD_MAX_EX_MEM);
       expect(report.totalExUnits.steps).toBeLessThan(PREPROD_MAX_EX_STEPS);
     }
+
+    // =========================================================================
+    // Spec 1 v2 Open Question 1: Native 2-of-3 M-of-N script withdraw-0 check
+    // Proves `owner = Script(nativeMultisigHash)` works as `applyAuth` / `admin`
+    // on library Settings (and smart_wallet) in MeshJS 2.0.1 + Yaci 0.12.0 with
+    // 0 Plutus ExUnits for the multisig itself.
+    // =========================================================================
+    const coOwner1 = await createAccount(provider, []);
+    const coOwner2 = await createAccount(provider, []);
+    const ownerMultisig: NativeScript = {
+      type: "atLeast",
+      required: 2,
+      scripts: [
+        { type: "sig", keyHash: owner.keyHash },
+        { type: "sig", keyHash: coOwner1.keyHash },
+        { type: "sig", keyHash: coOwner2.keyHash },
+      ],
+    };
+    const ownerMultisigHash = resolveNativeScriptHash(ownerMultisig);
+    const ownerScriptCred = { kind: "script", hash: ownerMultisigHash } as const;
+
+    // 1. Register the native M-of-N stake credential (Conway reg_cert needs 2-of-3).
+    const regNativeBuilt = await builder.build(
+      [
+        guard.pubKey({ keyHash: owner.keyHash }),
+        guard.pubKey({ keyHash: coOwner1.keyHash }),
+        certificate.stakeRegistration({
+          stake: { type: "SCRIPT", value: ownerMultisigHash },
+          witness: { native: ownerMultisig },
+        }),
+      ],
+      { payer: owner.wallet },
+    );
+    await regNativeBuilt.sign({ signers: [owner.wallet, coOwner1.wallet] });
+    await regNativeBuilt.submit();
+    await waitForTx(provider, regNativeBuilt.txHash, owner.address);
+
+    // 2. Launch a library `settings` instance whose `applyAuth` is the native M-of-N
+    // Script credential, authorized via `withdrawal.native(..., 0n)` + `manual: true`.
+    const msOwnerUtxos = await provider.fetchAddressUTxOs(owner.address);
+    const msSeed = msOwnerUtxos.find((u) => u.output.amount.length === 1);
+    expect(msSeed).toBeDefined();
+    const msSettings = settingsScript({
+      seedUtxo: msSeed!.input,
+      proposeAuth: ownerScriptCred,
+      applyAuth: ownerScriptCred,
+      applyDelay: 0,
+      settingsTokenName: SETTINGS_TOKEN_NAME,
+    });
+    const msSettingsAddr = settingsScriptAddress(msSettings, 0);
+
+    // 2a. Negative control: 1-of-3 signature (missing coOwner1) must be rejected by the node.
+    const underSignedBuilt = await builder.build(
+      [
+        launchParts({
+          script: msSettings,
+          seedUtxo: msSeed!,
+          datum: settingsDatum,
+          applyAuth: ownerScriptCred,
+          authorizer: { manual: true },
+          networkId: 0,
+        }),
+        withdrawal.native({ script: ownerMultisig, amount: 0n }),
+      ],
+      { payer: owner.wallet },
+    );
+    await underSignedBuilt.sign({ signers: [owner.wallet] });
+    await expect(underSignedBuilt.submit()).rejects.toThrow();
+
+    // 2b. Positive control: 2-of-3 signatures (owner + coOwner1) pass and land on chain.
+    const msLaunchBuilt = await builder.build(
+      [
+        guard.pubKey({ keyHash: coOwner1.keyHash }),
+        launchParts({
+          script: msSettings,
+          seedUtxo: msSeed!,
+          datum: settingsDatum,
+          applyAuth: ownerScriptCred,
+          authorizer: { manual: true },
+          networkId: 0,
+        }),
+        withdrawal.native({ script: ownerMultisig, amount: 0n }),
+      ],
+      { payer: owner.wallet },
+    );
+    await msLaunchBuilt.sign({ signers: [owner.wallet, coOwner1.wallet] });
+    await msLaunchBuilt.submit();
+    const msSettingsUtxo = await waitForOutputAtAddress(
+      provider,
+      msLaunchBuilt.txHash,
+      msSettingsAddr,
+      owner.address,
+    );
+    expect(msSettingsUtxo).toBeDefined();
+    // Only the Settings Plutus mint redeemer runs (1 redeemer); native withdraw-0 adds 0 ExUnits.
+    expect(msLaunchBuilt.redeemers).toHaveLength(1);
+    console.log(
+      `\n[SPIKE Q1] Native 2-of-3 M-of-N withdraw-0 PASS: ` +
+        `scriptHash=${ownerMultisigHash}, tx=${msLaunchBuilt.txHash}, ` +
+        `plutusRedeemers=${msLaunchBuilt.redeemers.length} (0 ExUnits for native multisig), ` +
+        `1-of-3 rejected on submit.`,
+    );
   }, 600_000);
 });
