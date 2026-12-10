@@ -13,7 +13,7 @@ build:
     @cp -f plutus.json ../blueprint/plutus.json
 
 test:
-    @aiken check
+    @set -e; tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT; rc=0; aiken check > "$tmp" || rc=$?; node build/packages/input-output-hk-contracts-library-aiken/scripts/pbt-coverage.mjs "$tmp"; exit $rc
 
 clean:
     @rm -rf build/
