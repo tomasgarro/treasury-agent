@@ -306,6 +306,8 @@ export interface SelfFundedWalletSpendParams {
   signers: readonly string[];
   /** Delegated spender rules invoked as withdraw-0 via reference scripts. */
   spenderRefs: readonly ReferencedScript[];
+  /** Extra transaction parts (e.g. native multisig withdraw-0 for owner override). */
+  extraParts?: readonly PartEntry[];
   /** POSIX ms validity lower bound (inclusive). */
   validFrom?: number;
   /** POSIX ms validity upper bound (exclusive in Plutus V3 via slot conversion). */
@@ -363,6 +365,7 @@ export function buildSelfFundedSpendParts(
   return [
     p.signers.map((keyHash) => guard.pubKey({ keyHash })),
     p.spenderRefs.map(invokeWithdrawalScriptRef),
+    ...(p.extraParts ?? []),
     bounded && validity({ from: p.validFrom, until: p.validUntil }),
     spend.plutus({
       label: p.walletRef.name,

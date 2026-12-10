@@ -10,3 +10,4 @@
 export * from "./contract.js";
 export * from "./settings.js";
 export * from "./smart-wallet-spend.js";
+export * from "./treasury-rules.js";
